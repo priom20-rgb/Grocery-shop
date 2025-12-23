@@ -1,0 +1,85 @@
+import heapq
+from datetime import datetime
+
+inventory = {}  # Hash Map -> {item_name: (quantity, expiry_date)}
+expiry_heap = []  # Min Heap -> (expiry_date, item_name)
+
+
+def add_item(name, quantity, expiry):
+    expiry_date = datetime.strptime(expiry, "%Y-%m-%d")
+    inventory[name] = (quantity, expiry_date)
+    heapq.heappush(expiry_heap, (expiry_date, name))
+    print(f"{name} added successfully!")
+
+
+def view_inventory():
+    if not inventory:
+        print("Inventory is empty.")
+        return
+    print("\nCurrent Inventory:")
+    for item, (qty, exp) in inventory.items():
+        print(f"{item} -> Qty: {qty}, Expiry: {exp.date()}")
+    print()
+
+
+def get_expiring_soon():
+    if not expiry_heap:
+        print("No items available.")
+        return
+    exp, item = expiry_heap[0]
+    print(f"Next item to expire: {item} on {exp.date()}")
+
+
+def use_item(name, amount):
+    if name not in inventory:
+        print("Item not found!")
+        return
+    
+    qty, exp = inventory[name]
+    if amount > qty:
+        print("Not enough quantity available!")
+        return
+    
+    new_qty = qty - amount
+    if new_qty == 0:
+        del inventory[name]
+        print(f"{name} fully used and removed.")
+    else:
+        inventory[name] = (new_qty, exp)
+        print(f"Used {amount} of {name}. Remaining: {new_qty}")
+
+
+# Demo Console Menu
+while True:
+    print("\n==== Grocery Tracker ====")
+    print("1. Add item")
+    print("2. View inventory")
+    print("3. Item expiring soonest")
+    print("4. Use item")
+    print("5. Exit")
+
+    choice = input("Choose: ")
+
+    if choice == "1":
+        name = input("Item name: ")
+        quantity = int(input("Quantity: "))
+        expiry = input("Expiry date (YYYY-MM-DD): ")
+        add_item(name, quantity, expiry)
+
+    elif choice == "2":
+        view_inventory()
+
+    elif choice == "3":
+        get_expiring_soon()
+
+    elif choice == "4":
+        name = input("Item name: ")
+        amount = int(input("Amount to use: "))
+        use_item(name, amount)
+
+    elif choice == "5":
+        print("Exiting...")
+        break
+
+    else:
+        print("Invalid choice!")
